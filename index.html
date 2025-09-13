@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoVerse - AI-Powered Audiobook Creation Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-panel {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section h3 {
+            margin-bottom: 15px;
+            color: #4a5568;
+            font-size: 1.4rem;
+        }
+
+        .file-upload {
+            border: 2px dashed #cbd5e0;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload:hover {
+            border-color: #667eea;
+            background-color: #f7fafc;
+        }
+
+        .file-upload.dragover {
+            border-color: #667eea;
+            background-color: #ebf8ff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .upload-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        select:focus, input[type="range"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .range-value {
+            text-align: center;
+            margin-top: 5px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover:before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .comparison-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .text-panel {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .text-panel h4 {
+            margin-bottom: 15px;
+            color: #4a5568;
+            font-size: 1.2rem;
+        }
+
+        .text-content {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .audio-controls {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .audio-controls h4 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4a5568;
+            font-size: 1.3rem;
+        }
+
+        audio {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .download-section {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h5 {
+            margin-bottom: 10px;
+            color: #4a5568;
+            font-size: 1.2rem;
+        }
+
+        .feature-card p {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .main-panel {
+                padding: 20px;
+            }
+
+            .comparison-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎧 EchoVerse</h1>
+            <p>Transform your text into natural-sounding audiobooks with AI-powered tone adaptation</p>
+        </div>
+
+        <div class="main-panel">
+            <div class="input-section">
+                <h3>📄 Input Your Content</h3>
+                <div class="file-upload" id="fileUpload">
+                    <div class="upload-text">
+                        <strong>Drag & drop your text file here</strong><br>
+                        or click to browse (supports .txt, .docx files)
+                    </div>
+                    <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                        Choose File
+                    </button>
+                    <input type="file" id="fileInput" class="file-input" accept=".txt,.docx" onchange="handleFileUpload(event)">
+                </div>
+
+                <textarea id="textInput" placeholder="Or paste your text here for conversion to audiobook...
+
+Example: 'The sun was setting behind the mountains, casting long shadows across the valley. It was a moment of profound peace and tranquility that filled the heart with joy.'
+
+Try different tones to see how the same text can convey different emotions!"></textarea>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="toneSelect">🎭 Narrative Tone</label>
+                    <select id="toneSelect">
+                        <option value="neutral">Neutral</option>
+                        <option value="suspenseful">Suspenseful</option>
+                        <option value="inspiring">Inspiring</option>
+                        <option value="dramatic">Dramatic</option>
+                        <option value="cheerful">Cheerful</option>
+                        <option value="melancholic">Melancholic</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="voiceSelect">🗣️ Voice Selection</label>
+                    <select id="voiceSelect">
+                        <option value="lisa">Lisa (Female)</option>
+                        <option value="michael">Michael (Male)</option>
+                        <option value="allison">Allison (Female)</option>
+                        <option value="david">David (Male)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="speedRange">⚡ Speech Speed</label>
+                    <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1">
+                    <div class="range-value" id="speedValue">1.0x</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="pitchRange">🎵 Pitch Level</label>
+                    <input type="range" id="pitchRange" min="0.5" max="2" step="0.1" value="1">
+                    <div class="range-value" id="pitchValue">Normal</div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="processText()">
+                    ✨ Create Audiobook
+                </button>
+                <button class="btn btn-secondary" onclick="rewriteText()">
+                    🔄 Rewrite with Tone
+                </button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing your text with AI tone adaptation...</p>
+            </div>
+        </div>
+
+        <div class="comparison-panel" id="comparisonPanel" style="display: none;">
+            <div class="text-panel">
+                <h4>📝 Original Text</h4>
+                <div class="text-content" id="originalText"></div>
+            </div>
+            <div class="text-panel">
+                <h4>✨ Tone-Adapted Text</h4>
+                <div class="text-content" id="adaptedText"></div>
+            </div>
+        </div>
+
+        <div class="audio-controls" id="audioControls" style="display: none;">
+            <h4>🎵 Your Generated Audiobook</h4>
+            <audio controls id="audioPlayer" >
+                Your browser does not support the audio element.
+            </audio>
+            <div class="download-section">
+                <button class="btn btn-primary" onclick="downloadAudio()" style="background: rgba(255,255,255,0.2); border: 2px solid white;">
+                    ⬇️ Download MP3
+                </button>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🎭</div>
+                <h5>Tone-Adaptive Rewriting</h5>
+                <p>Automatically rewrites your text to match the selected emotional tone while preserving the original meaning</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎙️</div>
+                <h5>High-Quality Voice Narration</h5>
+                <p>Choose from multiple natural-sounding voices with customizable speed and pitch settings</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h5>Streamlit-Based Interface</h5>
+                <p>User-friendly interface for easy text input, processing, and audio playback with download options</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <h5>Side-by-Side Comparison</h5>
+                <p>View original and tone-adapted text together for easy verification and stylistic comparison</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAudioBlob = null;
+        let selectedVoice = null;
+        
+        // Initialize speech synthesis
+        function initializeVoices() {
+            const synth = window.speechSynthesis;
+            const voices = synth.getVoices();
+            
+            if (voices.length === 0) {
+                // Voices not loaded yet, try again
+                setTimeout(initializeVoices, 100);
+                return;
+            }
+            
+            // Map our voice options to available system voices
+            const voiceMap = {
+                'lisa': voices.find(v => v.name.includes('Female') || v.name.includes('Samantha') || v.name.includes('Victoria')) || voices.find(v => v.gender === 'female') || voices[0],
+                'michael': voices.find(v => v.name.includes('Male') || v.name.includes('Alex') || v.name.includes('Daniel')) || voices.find(v => v.gender === 'male') || voices[1] || voices[0],
+                'allison': voices.find(v => v.name.includes('Allison')) || voices.find(v => v.gender === 'female') || voices[0],
+                'david': voices.find(v => v.name.includes('David')) || voices.find(v => v.gender === 'male') || voices[1] || voices[0]
+            };
+            
+            window.voiceMap = voiceMap;
+        }
+
+        // Initialize voices when page loads
+        window.addEventListener('load', () => {
+            initializeVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = initializeVoices;
+            }
+        });
+
+        // File upload handling
+        const fileUpload = document.getElementById('fileUpload');
+        const fileInput = document.getElementById('fileInput');
+        const textInput = document.getElementById('textInput');
+
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                textInput.value = content;
+                
+                // Show success message
+                const uploadText = fileUpload.querySelector('.upload-text');
+                const originalText = uploadText.innerHTML;
+                uploadText.innerHTML = `<strong style="color: #10b981;">✅ File uploaded successfully!</strong><br>${file.name}`;
+                
+                setTimeout(() => {
+                    uploadText.innerHTML = originalText;
+                }, 3000);
+            };
+            reader.readAsText(file);
+        }
+
+        // Range input updates
+        document.getElementById('speedRange').addEventListener('input', function(e) {
+            document.getElementById('speedValue').textContent = e.target.value + 'x';
+        });
+
+        document.getElementById('pitchRange').addEventListener('input', function(e) {
+            const value = e.target.value;
+            let label = 'Normal';
+            if (value < 0.8) label = 'Low';
+            else if (value > 1.2) label = 'High';
+            document.getElementById('pitchValue').textContent = label;
+        });
+
+        // Tone-based text rewriting (simulated with style adjustments)
+        const toneAdjustments = {
+            neutral: text => text,
+            suspenseful: text => text.replace(/\./g, '... ').replace(/\,/g, ', with tension building,'),
+            inspiring: text => text.replace(/\b(can|will|could|would)\b/g, match => match.toUpperCase()).replace(/\./g, '!'),
+            dramatic: text => text.replace(/\b(was|were|is|are)\b/g, match => match + ' dramatically').replace(/\./g, '.'),
+            cheerful: text => text.replace(/\b(good|great|nice|beautiful)\b/g, match => 'wonderfully ' + match).replace(/\./g, '! 😊'),
+            melancholic: text => text.replace(/\b(the|a)\b/g, match => 'the lonely').replace(/\./g, '... with a heavy heart.')
+        };
+
+        function rewriteText() {
+            const text = textInput.value.trim();
+            if (!text) {
+                alert('Please enter some text first!');
+                return;
+            }
+
+            const tone = document.getElementById('toneSelect').value;
+            const loading = document.getElementById('loading');
+            const comparisonPanel = document.getElementById('comparisonPanel');
+
+            loading.style.display = 'block';
+            
+            // Simulate API processing time
+            setTimeout(() => {
+                const adaptedText = toneAdjustments[tone](text);
+                
+                document.getElementById('originalText').textContent = text;
+                document.getElementById('adaptedText').textContent = adaptedText;
+                
+                loading.style.display = 'none';
+                comparisonPanel.style.display = 'grid';
+                
+                // Update text input with adapted text
+                textInput.value = adaptedText;
+            }, 2000);
+        }
+
+        function processText() {
+            const text = textInput.value.trim();
+            if (!text) {
+                alert('Please enter some text first!');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const audioControls = document.getElementById('audioControls');
+            
+            loading.style.display = 'block';
+            audioControls.style.display = 'none';
+
+            // Simulate processing and generate speech
+            setTimeout(() => {
+                generateSpeech(text);
+                loading.style.display = 'none';
+                audioControls.style.display = 'block';
+                
+                // Smooth scroll to audio controls
+                audioControls.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 3000);
+        }
+
+        function generateSpeech(text) {
+            const synth = window.speechSynthesis;
+            
+            // Cancel any ongoing speech
+            synth.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Get selected voice
+            const voiceSelect = document.getElementById('voiceSelect').value;
+            if (window.voiceMap && window.voiceMap[voiceSelect]) {
+                utterance.voice = window.voiceMap[voiceSelect];
+            }
+            
+            // Apply settings
+            utterance.rate = parseFloat(document.getElementById('speedRange').value);
+            utterance.pitch = parseFloat(document.getElementById('pitchRange').value);
+            
+            // Apply tone adjustments to speech characteristics
+            const tone = document.getElementById('toneSelect').value;
+            switch(tone) {
+                case 'suspenseful':
+                    utterance.rate *= 0.8;
+                    utterance.pitch *= 0.9;
+                    break;
+                case 'inspiring':
+                    utterance.rate *= 1.1;
+                    utterance.pitch *= 1.2;
+                    break;
+                case 'dramatic':
+                    utterance.pitch *= 0.8;
+                    break;
+                case 'cheerful':
+                    utterance.rate *= 1.2;
+                    utterance.pitch *= 1.3;
+                    break;
+                case 'melancholic':
+                    utterance.rate *= 0.7;
+                    utterance.pitch *= 0.8;
+                    break;
+            }
+            
+            // Create a simple audio visualization
+            const audioPlayer = document.getElementById('audioPlayer');
+            
+            // For demo purposes, we'll create a data URL for a simple beep
+            // In a real implementation, you'd use Web Audio API or record the speech
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 440;
+            gainNode.gain.value = 0;
+            
+            // Create a simple demo audio (in a real app, you'd capture the speech synthesis)
+            const demoAudioSrc = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IAAAAAEAAQAAJzYIDABALAEAAQAACAAAZGF0YQQAAAAgAAAA';
+            audioPlayer.src = demoAudioSrc;
+            
+            // Speak the text
+            synth.speak(utterance);
+            
+            utterance.onend = () => {
+                console.log('Speech synthesis completed');
+            };
+            
+            utterance.onerror = (event) => {
+                console.error('Speech synthesis error:', event);
+                alert('Sorry, there was an error generating the speech. This demo uses browser speech synthesis which may have limitations.');
+            };
+        }
+
+        async function downloadAudio() {
+            try {
+                if (window.currentAudioId) {
+                    // Download from backend
+                    const downloadUrl = `${API_BASE_URL}/download/${window.currentAudioId}`;
+                    const link = document.createElement('a');
+                    link.href = downloadUrl;
+                    link.download = `echoverse-audiobook-${window.currentAudioId}.mp3`;
+                    link.click();
+                } else {
+                    // Fallback message
+                    alert('Audio download requires backend server. Please make sure the backend is running!');
+                }
+            } catch (error) {
+                console.error('Download error:', error);
+                alert('Download failed. Please make sure the backend server is running.');
+            }
+        }
+
+        // Add some sample text for demo
+        document.addEventListener('DOMContentLoaded', function() {
+            const sampleText = `The ancient library stood silent in the moonlight, its towering shelves holding countless secrets. Sarah pushed open the heavy oak door, her footsteps echoing in the vast chamber. She had come here searching for answers, but what she found would change everything she believed about the world.
+
+As she moved deeper into the library, the air grew thick with mystery. Dust particles danced in the silver beams of light filtering through tall windows. Each book seemed to whisper its own story, calling out to be read.
+
+This is perfect text to experiment with different tones - try "suspenseful" for a thriller feel, or "inspiring" for an uplifting narrative!`;
+            
+            if (textInput.value === '') {
+                textInput.value = sampleText;
+            }
+        });
+    </script>
+</body>
+</html>
